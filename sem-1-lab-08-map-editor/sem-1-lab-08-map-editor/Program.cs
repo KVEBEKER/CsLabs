@@ -31,6 +31,9 @@ namespace sem_1_lab_08_map_editor
                         case "WALL":
                             Console.Write("#");
                             break;
+                        case "LAVA":
+                            Console.Write('^');
+                            break;
                         case "GROUND":
                             Console.Write(".");
                             break;
@@ -307,7 +310,7 @@ namespace sem_1_lab_08_map_editor
             }
             try
             {
-                _map.ChangeCell(new Position(x, y), type);
+                _map.ChangeCell(new Position(y, x), type);
             }
             catch (IndexOutOfRangeException ex)
             {

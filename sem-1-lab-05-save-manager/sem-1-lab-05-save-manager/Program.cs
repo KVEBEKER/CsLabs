@@ -156,9 +156,8 @@ namespace sem_1_lab_05_save_manager
         private static void ChangeAndSave(List<SaveEntry> entries)
         {
             PrintSaveList(entries);
-            int option = -1;
             Console.WriteLine("Выберите сохранение, написав его номер");
-            if (int.TryParse(Console.ReadLine(), out option))
+            if (int.TryParse(Console.ReadLine(), out int option))
             {
                 try
                 {

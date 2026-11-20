@@ -1,0 +1,274 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using static System.Net.Mime.MediaTypeNames;
+
+namespace sem_1_lab_09_rpg_character.models
+{
+    public class Character
+    {
+        //
+        private string name;
+        private string className;
+        private int level;
+        private int experience;
+        //
+        private int maxHealth;
+        private int health;
+        private int maxMana;
+        private int mana;
+        private int strength;
+        private int defense;
+        //
+        private int gold;
+        private List<string> inventory;
+
+        public Character(string name, string className, int maxHealth)
+        {
+            if (maxHealth < 1)
+            {
+                throw new ArgumentException("Максимальное здоровье не должно быть меньше или равно 0!");
+            }
+            this.name = name;
+            this.className = className;
+            this.level = 1;
+            this.experience = 0;
+
+            this.maxHealth = maxHealth;
+            this.health = maxHealth;
+            if (this.className == "Mage") this.maxMana = 200; else this.maxMana = 100;
+            this.mana = this.maxMana;
+            this.strength = 1;
+            this.defense = 1;
+
+            this.gold = 0;
+            this.inventory = new List<string>();
+        }
+
+        public Character LoadFromFileShort(string path)
+        {
+            if (!File.Exists(path))
+            {
+                throw new FileNotFoundException();
+            }
+            string line = File.ReadAllText(path);
+            //
+            string[] cookedLine = line.Split('|');
+            string strName = cookedLine[0];
+            string strClassName = cookedLine[1];
+            string strMaxHealth = cookedLine[2];
+            string strLevel = cookedLine[3];
+            string strExperience = cookedLine[4];
+            string strGold = cookedLine[5];
+            string strStrength = cookedLine[6];
+            string strDefense = cookedLine[7];
+            //
+            int maxHealth = int.Parse(strMaxHealth);
+            int level = int.Parse(strLevel);
+            int experience = int.Parse(strExperience);
+            int gold = int.Parse(strGold);
+            int strength = int.Parse(strStrength);
+            int defense = int.Parse(strDefense);
+            //
+            if (maxHealth <= 0)
+            {
+                throw new FormatException();
+            }
+            if (level <= 0)
+            {
+                throw new FormatException();
+            }
+            if (experience < 0)
+            {
+                throw new FormatException();
+            }
+            if (gold < 0)
+            {
+                throw new FormatException();
+            }
+            if (strength <= 0)
+            {
+                throw new FormatException();
+            }
+            if (defense <= 0)
+            {
+                throw new FormatException();
+            }
+            //
+            this.name = strName;
+            this.className = strClassName;
+            this.maxHealth = maxHealth;
+            this.health = maxHealth;
+            this.maxMana = className == "Mage" ? 200 : 100;
+            this.mana = this.maxMana;
+            this.level = level;
+            this.experience = experience;
+            this.gold = gold;
+            this.strength = strength;
+            this.defense = defense;
+            this.inventory = new List<string>();
+            return this;
+        }
+
+        public string GetName()
+        {
+            return name;
+        }
+        public string GetClassName()
+        {
+            return className;
+        }
+        public (int MaxHealth, int Health) GetHealth()
+        {
+            return (maxHealth, health);
+        }
+        public (int MaxMana, int Mana) GetMana()
+        {
+            return (maxMana, mana);
+        }
+        public int GetLevel()
+        {
+            return level;
+        }
+        public int GetExperience()
+        {
+            return experience;
+        }
+
+        public int GetGold()
+        {
+            return gold;
+        }
+        public int GetStrength()
+        {
+            return strength;
+        }
+        public int GetDefense()
+        {
+            return defense;
+        }
+        public List<string> GetInventory()
+        {
+            return inventory;
+        }
+
+        public int TakeDamage(int damage)
+        {
+            if (damage < 0)
+            {
+                throw new ArgumentException();
+            }
+            if (health <= damage)
+            {
+                health = 0;
+                return -1;
+            }
+            health -= damage;
+            return 0;
+        }
+        public int Heal(int healing)
+        {
+            if (healing < 0)
+            {
+                throw new ArgumentException();
+            }
+            if (health+healing > maxHealth)
+            {
+                health = maxHealth;
+                return -1;
+            }
+            health += healing;
+            return 0;
+        }
+
+        public void AddExperience(int exp)
+        {
+            if (experience < 0)
+            {
+                throw new ArgumentException();
+            }
+            experience += exp;
+        }
+        public int AddMana(int mana)
+        {
+            if (mana < 0)
+            {
+                throw new ArgumentException();
+            }
+            if (this.mana + mana > maxMana)
+            {
+                mana = maxMana;
+                return -1;
+            }
+            this.mana += mana;
+            return 0;
+        }
+        public void AddGold(int gold)
+        {
+            if (gold < 0)
+            {
+                throw new ArgumentException();
+            }
+            this.gold += gold;
+        }
+        public void SpendGold(int spentGold)
+        {
+            if (gold - spentGold < 0)
+            {
+                throw new ArgumentException();
+            }
+            gold -= spentGold;
+        }
+        public void AddItem(string item)
+        {
+            if (item == null)
+            {
+                throw new ArgumentNullException();
+            }
+            if (item.Contains("|"))
+            {
+                throw new FormatException();
+            }
+            inventory.Add(item);
+        }
+        public void UseItem(int index)
+        {
+            string itemFromInventory = inventory[index];
+            if (itemFromInventory == null)
+            {
+                throw new ArgumentNullException("Этого предмета нет");
+            }
+            switch (itemFromInventory)
+            {
+                case "Зелье леченья":
+                    Heal(30);
+                    break;
+                case "Зелье маны":
+                    AddMana(50);
+                    break;
+                case "Зелье опыта":
+                    AddExperience(1000);
+                    break;
+                default:
+                    throw new InvalidCastException("Этот предмет нельзя использовать");
+                    break;
+            }
+            inventory.Remove(itemFromInventory);
+        }
+
+        public void LevelUp()
+        {
+            if(experience >= level * level * 1000)
+            {
+                level++;
+                experience -= level * level * 1000;
+            }
+            else
+            {
+                throw new InvalidCastException("Слишком мало опыта");
+            }
+        }
+    }
+}

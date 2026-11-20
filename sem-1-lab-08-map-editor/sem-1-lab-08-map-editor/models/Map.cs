@@ -37,14 +37,14 @@ namespace sem_1_lab_08_map_editor.models
         /// <exception cref="ArgumentNullException">Игрока на карте файле нету.</exception>
         public static Map Load(string dir)
         {
-            //
+            //Проверяем есть ли файл
             if (!File.Exists(dir))
             {
                 throw new FileNotFoundException();
             }
             string[] lines = File.ReadAllLines(dir);
             string sizeLine = lines[0];
-            //
+            //Проверяем есть ли в первой строке нужные числа
             if (!sizeLine.Contains('|'))
             {
                 throw new FormatException();
@@ -52,6 +52,7 @@ namespace sem_1_lab_08_map_editor.models
             int indexSeparator = sizeLine.IndexOf("|");
             int width = int.Parse(sizeLine.Substring(0, indexSeparator));
             int height = int.Parse(sizeLine.Substring(indexSeparator + 1, sizeLine.Length - (indexSeparator + 1)));
+            //Заполняем карту в соотвествие с картой из файла
             Cell[,] newField = new Cell[height, width];
             Player? player = null;
             for (int i = 1; i < lines.Length; i++)
@@ -83,10 +84,12 @@ namespace sem_1_lab_08_map_editor.models
                     }
                 }
             }
+            //Проверяем не пропустили ли мы игрока
             if (player == null)
             {
                 throw new ArgumentNullException("Игрок на карте не был найден");
             }
+            //Возвращаем карту
             return new Map(newField, player.Value);
         }
 
@@ -97,9 +100,10 @@ namespace sem_1_lab_08_map_editor.models
         /// <returns>Строки сформатированной карты.</returns>
         public static string[] Save(Map map)
         {
+            //Получаем данные карты
             Cell[,] mapField = map.GetMapField();
             Position playerPosition = map.GetPlayerPosition();
-
+            //Запись карты в строки
             int width = mapField.GetLength(1);
             int height = mapField.GetLength(0);
             string[] lines = new string[width + 1];
@@ -134,6 +138,7 @@ namespace sem_1_lab_08_map_editor.models
                     }
                 }
             }
+            //Возвращаем строки
             return lines;
         }
 
