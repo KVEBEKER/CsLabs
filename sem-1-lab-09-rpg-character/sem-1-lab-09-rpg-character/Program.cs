@@ -22,7 +22,7 @@ namespace sem_1_lab_09_rpg_character
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine("Персонаж не корректна");
+                    Console.WriteLine("Персонаж не корректен");
                     return;
                 }
 

@@ -56,6 +56,10 @@ namespace sem_1_lab_09_rpg_character.models
             string line = File.ReadAllText(path);
             //
             string[] cookedLine = line.Split('|');
+            if (cookedLine.Length < 8)
+            {
+                throw new FormatException("Недостаточно параметров в файле");
+            }
             string strName = cookedLine[0];
             string strClassName = cookedLine[1];
             string strMaxHealth = cookedLine[2];
@@ -65,36 +69,29 @@ namespace sem_1_lab_09_rpg_character.models
             string strStrength = cookedLine[6];
             string strDefense = cookedLine[7];
             //
-            int maxHealth = int.Parse(strMaxHealth);
-            int level = int.Parse(strLevel);
-            int experience = int.Parse(strExperience);
-            int gold = int.Parse(strGold);
-            int strength = int.Parse(strStrength);
-            int defense = int.Parse(strDefense);
-            //
-            if (maxHealth <= 0)
+            if (!int.TryParse(strMaxHealth, out int maxHealth) && maxHealth <= 0)
             {
-                throw new FormatException();
+                throw new FormatException("Некорректное здоровье");
             }
-            if (level <= 0)
+            if (!int.TryParse(strLevel, out int level) && level <= 0)
             {
-                throw new FormatException();
+                throw new FormatException("Некорректный уровень");
             }
-            if (experience < 0)
+            if (!int.TryParse(strExperience, out int experience) && experience < 0)
             {
-                throw new FormatException();
+                throw new FormatException("Некорректное количество опыта");
             }
-            if (gold < 0)
+            if (!int.TryParse(strGold, out int gold) && gold < 0)
             {
-                throw new FormatException();
+                throw new FormatException("Некорректное количество золота");
             }
-            if (strength <= 0)
+            if (!int.TryParse(strStrength, out int strength) && strength <= 0)
             {
-                throw new FormatException();
+                throw new FormatException("Некорректная сила");
             }
-            if (defense <= 0)
+            if (!int.TryParse(strDefense, out int defense) && defense <= 0)
             {
-                throw new FormatException();
+                throw new FormatException("Некорректная защита");
             }
             //
             this.name = strName;
@@ -158,7 +155,7 @@ namespace sem_1_lab_09_rpg_character.models
         {
             if (damage < 0)
             {
-                throw new ArgumentException();
+                throw new ArgumentException("Урон не может быть отрицательным");
             }
             if (health <= damage)
             {
@@ -172,7 +169,7 @@ namespace sem_1_lab_09_rpg_character.models
         {
             if (healing < 0)
             {
-                throw new ArgumentException();
+                throw new ArgumentException("Восстановление не может быть отрицательным");
             }
             if (health+healing > maxHealth)
             {
@@ -187,7 +184,7 @@ namespace sem_1_lab_09_rpg_character.models
         {
             if (experience < 0)
             {
-                throw new ArgumentException();
+                throw new ArgumentException("Количество опыта не может быть отрицательным");
             }
             experience += exp;
         }
@@ -195,7 +192,7 @@ namespace sem_1_lab_09_rpg_character.models
         {
             if (mana < 0)
             {
-                throw new ArgumentException();
+                throw new ArgumentException("Количество маны не может быть отрицательным");
             }
             if (this.mana + mana > maxMana)
             {
@@ -217,7 +214,7 @@ namespace sem_1_lab_09_rpg_character.models
         {
             if (gold - spentGold < 0)
             {
-                throw new ArgumentException();
+                throw new ArgumentException("Ты не можешь потратить больше чем у тебя есть золота. Никаких долгов =(");
             }
             gold -= spentGold;
         }
@@ -225,11 +222,11 @@ namespace sem_1_lab_09_rpg_character.models
         {
             if (item == null)
             {
-                throw new ArgumentNullException();
+                throw new ArgumentNullException("Нельзя добавить пустой предмет");
             }
             if (item.Contains("|"))
             {
-                throw new FormatException();
+                throw new FormatException("Некорректное название предмета");
             }
             inventory.Add(item);
         }
@@ -260,14 +257,15 @@ namespace sem_1_lab_09_rpg_character.models
 
         public void LevelUp()
         {
-            if(experience >= level * level * 1000)
+            int levelUpRequireExp = level * level * 1000;
+            if (experience >= levelUpRequireExp)
             {
                 level++;
-                experience -= level * level * 1000;
+                experience -= levelUpRequireExp;
             }
             else
             {
-                throw new InvalidCastException("Слишком мало опыта");
+                throw new InvalidCastException($"Слишком мало опыта, требуется ещё {levelUpRequireExp-experience} опыта");
             }
         }
     }
