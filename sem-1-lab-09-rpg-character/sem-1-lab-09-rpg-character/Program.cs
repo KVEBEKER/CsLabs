@@ -13,7 +13,7 @@ namespace sem_1_lab_09_rpg_character
             {
                 try
                 {
-                    _character = _character.LoadFromFileShort(_characterDir);
+                    _character = Character.LoadFromFileShort(_characterDir);
                 }
                 catch (FileNotFoundException ex)
                 {
@@ -22,7 +22,7 @@ namespace sem_1_lab_09_rpg_character
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine("Персонаж не корректен");
+                    Console.WriteLine($"Персонаж не корректен: {ex.Message}");
                     return;
                 }
 
@@ -142,12 +142,10 @@ namespace sem_1_lab_09_rpg_character
                 Console.ReadKey();
                 return;
             }
-            string buffer = "";
-            Console.WriteLine("Введите количество восстановления здоровья:");
+            Console.WriteLine();
             try
             {
-                buffer = Console.ReadLine();
-                int healing = int.Parse(buffer);
+                int healing = InputInt("Введите количество восстановления здоровья:");
                 if (_character.Heal(healing) == -1)
                 {
                     Console.WriteLine("Здоровье достигло максимума");
@@ -167,11 +165,9 @@ namespace sem_1_lab_09_rpg_character
         {
             Console.Clear();
             string buffer = "";
-            Console.WriteLine("Введите количество полученного опыта:");
             try
             {
-                buffer = Console.ReadLine();
-                int experience = int.Parse(buffer);
+                int experience = InputInt("Введите количество полученного опыта:");
                 _character.AddExperience(experience);
             }
             catch (Exception ex)
@@ -184,12 +180,9 @@ namespace sem_1_lab_09_rpg_character
         private static void CharGainGold()
         {
             Console.Clear();
-            string buffer = "";
-            Console.WriteLine("Введите количество полученного золота:");
             try
             {
-                buffer = Console.ReadLine();
-                int gold = int.Parse(buffer);
+                int gold = InputInt("Введите количество полученного золота:");
                 _character.AddGold(gold);
             }
             catch (Exception ex)
@@ -281,6 +274,17 @@ namespace sem_1_lab_09_rpg_character
                 Console.WriteLine(ex.Message);
                 Console.ReadKey();
             }
+        }
+
+        private static int InputInt(string hint)
+        {
+            Console.WriteLine(hint);
+            string buffer = Console.ReadLine();
+            if(!int.TryParse(buffer, out int value))
+            {
+                throw new ArgumentException("Ввод не корректен");
+            }
+            return value;
         }
     }
 }

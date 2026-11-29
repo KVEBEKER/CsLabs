@@ -7,5 +7,15 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
+    
+	<ItemGroup>
+		<Folder Include="characters\" />
+	</ItemGroup>
+    
+	<ItemGroup>
+	  <None Update="characters\character.txt">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	</ItemGroup>
 
 </Project>

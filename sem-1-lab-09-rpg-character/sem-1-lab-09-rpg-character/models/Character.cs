@@ -10,12 +10,12 @@ namespace sem_1_lab_09_rpg_character.models
     public class Character
     {
         //
-        private string name;
+        private readonly string name;
         private string className;
         private int level;
         private int experience;
         //
-        private int maxHealth;
+        private readonly int maxHealth;
         private int health;
         private int maxMana;
         private int mana;
@@ -47,7 +47,27 @@ namespace sem_1_lab_09_rpg_character.models
             this.inventory = new List<string>();
         }
 
-        public Character LoadFromFileShort(string path)
+        private Character(
+            string strName, string strClassName, int maxHealth,
+            int level, int experience, int gold,
+            int strength, int defense)
+        {
+            this.name = strName;
+            this.className = strClassName;
+            this.maxHealth = maxHealth;
+            this.health = maxHealth;
+            this.maxMana = className == "Mage" ? 200 : 100;
+            this.mana = this.maxMana;
+            this.level = level;
+            this.experience = experience;
+            this.gold = gold;
+            this.strength = strength;
+            this.defense = defense;
+            this.inventory = new List<string>();
+        }
+
+        //Перевел метод в статический
+        public static Character LoadFromFileShort(string path)
         {
             if (!File.Exists(path))
             {
@@ -69,11 +89,19 @@ namespace sem_1_lab_09_rpg_character.models
             string strStrength = cookedLine[6];
             string strDefense = cookedLine[7];
             //
-            if (!int.TryParse(strMaxHealth, out int maxHealth) && maxHealth <= 0)
+            if (string.IsNullOrWhiteSpace(strName))
+            {
+                throw new ArgumentNullException("Название персонажа пустое");
+            }
+            if (string.IsNullOrWhiteSpace(strClassName))
+            {
+                throw new ArgumentNullException("Название класса пустое");
+            }
+            if (!int.TryParse(strMaxHealth, out int maxHealth) || maxHealth <= 0)
             {
                 throw new FormatException("Некорректное здоровье");
             }
-            if (!int.TryParse(strLevel, out int level) && level <= 0)
+            if (!int.TryParse(strLevel, out int level) || level <= 0)
             {
                 throw new FormatException("Некорректный уровень");
             }
@@ -81,32 +109,25 @@ namespace sem_1_lab_09_rpg_character.models
             {
                 throw new FormatException("Некорректное количество опыта");
             }
-            if (!int.TryParse(strGold, out int gold) && gold < 0)
+            if (!int.TryParse(strGold, out int gold) || gold < 0)
             {
                 throw new FormatException("Некорректное количество золота");
             }
-            if (!int.TryParse(strStrength, out int strength) && strength <= 0)
+            if (!int.TryParse(strStrength, out int strength) || strength <= 0)
             {
                 throw new FormatException("Некорректная сила");
             }
-            if (!int.TryParse(strDefense, out int defense) && defense <= 0)
+            if (!int.TryParse(strDefense, out int defense) || defense <= 0)
             {
                 throw new FormatException("Некорректная защита");
             }
-            //
-            this.name = strName;
-            this.className = strClassName;
-            this.maxHealth = maxHealth;
-            this.health = maxHealth;
-            this.maxMana = className == "Mage" ? 200 : 100;
-            this.mana = this.maxMana;
-            this.level = level;
-            this.experience = experience;
-            this.gold = gold;
-            this.strength = strength;
-            this.defense = defense;
-            this.inventory = new List<string>();
-            return this;
+            //Создал персонажа через приватный конструктор
+            Character character = new Character(
+                strName, strClassName, maxHealth,
+                level, experience, gold,
+                strength, defense
+                );
+            return character;
         }
 
         public string GetName()
@@ -171,7 +192,16 @@ namespace sem_1_lab_09_rpg_character.models
             {
                 throw new ArgumentException("Восстановление не может быть отрицательным");
             }
-            if (health+healing > maxHealth)
+            try
+            {
+                int sum = checked(health + healing);
+            }
+            catch
+            {
+                health = maxHealth;
+                return -1;
+            }
+            if (health + healing > maxHealth || health + healing > int.MaxValue)
             {
                 health = maxHealth;
                 return -1;
@@ -182,9 +212,17 @@ namespace sem_1_lab_09_rpg_character.models
 
         public void AddExperience(int exp)
         {
-            if (experience < 0)
+            if (exp < 0)
             {
                 throw new ArgumentException("Количество опыта не может быть отрицательным");
+            }
+            try
+            {
+                int sum = checked(experience + exp);
+            }
+            catch
+            {
+                throw new OverflowException("Сумма переполнила стек.");
             }
             experience += exp;
         }
@@ -193,6 +231,14 @@ namespace sem_1_lab_09_rpg_character.models
             if (mana < 0)
             {
                 throw new ArgumentException("Количество маны не может быть отрицательным");
+            }
+            try
+            {
+                int sum = checked(this.mana + mana);
+            }
+            catch
+            {
+                throw new OverflowException("Сумма переполнила стек.");
             }
             if (this.mana + mana > maxMana)
             {
@@ -206,12 +252,24 @@ namespace sem_1_lab_09_rpg_character.models
         {
             if (gold < 0)
             {
-                throw new ArgumentException();
+                throw new ArgumentException("Ты не можешь получить отрицательное количество золота");
+            }
+            try
+            {
+                int sum = checked(this.gold + gold);
+            }
+            catch
+            {
+                throw new OverflowException("Сумма переполнила стек. Произошла инфляция ).");
             }
             this.gold += gold;
         }
         public void SpendGold(int spentGold)
         {
+            if (spentGold < 0)
+            {
+                throw new ArgumentException("Ты не можешь потратить отрицательное количество золота");
+            }
             if (gold - spentGold < 0)
             {
                 throw new ArgumentException("Ты не можешь потратить больше чем у тебя есть золота. Никаких долгов =(");
@@ -265,7 +323,7 @@ namespace sem_1_lab_09_rpg_character.models
             }
             else
             {
-                throw new InvalidCastException($"Слишком мало опыта, требуется ещё {levelUpRequireExp-experience} опыта");
+                throw new InvalidCastException($"Слишком мало опыта, требуется ещё {levelUpRequireExp - experience} опыта");
             }
         }
     }
