@@ -8,11 +8,10 @@ namespace sem_1_lab_08_map_editor
     {
         private static string _mapDir = "./maps/map.txt";
         private static string _backupDir = "./maps/backup.txt";
-        private static Map _map = new Map();
-        private static void PrintMap()
+        private static void PrintMap(Map map)
         {
-            Cell[,] mapField = _map.GetMapField();
-            Position playerPosition = _map.GetPlayerPosition();
+            Cell[,] mapField = map.GetMapField();
+            Position playerPosition = map.GetPlayerPosition();
             for (int i = 0; i < mapField.GetLength(0); i++)
             {
                 for (int j = 0; j < mapField.GetLength(1); j++)
@@ -48,11 +47,12 @@ namespace sem_1_lab_08_map_editor
 
         static void Main(string[] args)
         {
+            Map map = new Map();
             if (File.Exists(_mapDir))
             {
                 try
                 {
-                    _map = Map.Load(_mapDir);
+                    map = Map.Load(_mapDir);
                 }
                 catch (FileNotFoundException ex)
                 {
@@ -69,7 +69,7 @@ namespace sem_1_lab_08_map_editor
                     Console.WriteLine("Карта не корректна");
                     return;
                 }
-                PrintMap();
+                PrintMap(map);
 
                 bool cycle = true;
                 while (cycle)
@@ -87,24 +87,24 @@ namespace sem_1_lab_08_map_editor
                     Console.WriteLine("0. Выйти из программы");
                     Console.WriteLine("");
                     Console.WriteLine("Карта:");
-                    PrintMap();
+                    PrintMap(map);
                     string buffer = Console.ReadLine();
                     switch (buffer)
                     {
                         case "1":
-                            ChangeCells();
+                            ChangeCells(map);
                             break;
                         case "2":
-                            MovePlayer();
+                            MovePlayer(map);
                             break;
                         case "3":
-                            CreateBackup();
+                            CreateBackup(map);
                             break;
                         case "4":
-                            LoadBackup();
+                            LoadBackup(map);
                             break;
                         case "5":
-                            CreateNewMap();
+                            CreateNewMap(map);
                             break;
                         case "0":
                             cycle = false;
@@ -118,48 +118,44 @@ namespace sem_1_lab_08_map_editor
             }
         }
 
-        private static void CreateNewMap()
+        private static void CreateNewMap(Map map)
         {
             Console.Clear();
             //
-            Console.WriteLine("Введите высоту карты");
-            string bufferX = Console.ReadLine();
-            int x = 0;
-            if (!int.TryParse(bufferX, out x))
+            try
             {
-                Console.WriteLine("Вы ввели не число");
-                Console.ReadKey();
-                return;
-            }
-            //
-            Console.WriteLine("Введите ширину карты");
-            string bufferY = Console.ReadLine();
-            int y = 0;
-            if (!int.TryParse(bufferY, out y))
-            {
-                Console.WriteLine("Вы ввели не число");
-                Console.ReadKey();
-                return;
-            }
-            if(x < 1 || y < 1)
-            {
-                Console.WriteLine("Нельзя построить карту. Карта слишком маленькая");
-                return;
-            }
-            Cell[,] field = new Cell[x,y];
-            for (int i = 0; i < field.GetLength(0); i++)
-            {
-                for (int j = 0; j < field.GetLength(1); j++)
+                InputXY
+                    (
+                    out int x, out int y,
+                    "Введите количество строк карты",
+                    "Введите количество столбцов карты"
+                    );
+                if (x < 1 || y < 1)
                 {
-                    field[i, j] = new Cell("GROUND");
+                    Console.WriteLine("Нельзя построить карту. Карта слишком маленькая");
+                    return;
                 }
+                Cell[,] field = new Cell[x, y];
+                for (int i = 0; i < field.GetLength(0); i++)
+                {
+                    for (int j = 0; j < field.GetLength(1); j++)
+                    {
+                        field[i, j] = new Cell("GROUND");
+                    }
+                }
+                Player player = new Player("Ivan", new Position(0, 0));
+                Map newMap = new Map(field, player);
+                map = newMap;
             }
-            Player player = new Player("Ivan", new Position(0,0));
-            Map newMap = new Map(field, player);
-            _map = newMap;
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                Console.ReadKey();
+                return;
+            }
         }
 
-        private static void LoadBackup()
+        private static void LoadBackup(Map map)
         {
             Console.Clear();
             if (File.Exists(_backupDir))
@@ -167,7 +163,7 @@ namespace sem_1_lab_08_map_editor
                 try
                 {
                     Map backupMap = Map.Load(_backupDir);
-                    _map = backupMap;
+                    map.Restore(backupMap);
                 }
                 catch (FileNotFoundException ex)
                 {
@@ -197,7 +193,7 @@ namespace sem_1_lab_08_map_editor
                 switch (buffer)
                 {
                     case "1":
-                        CreateBackup();
+                        CreateBackup(map);
                         break;
                     default:
                         break;
@@ -205,42 +201,27 @@ namespace sem_1_lab_08_map_editor
             }
         }
 
-        private static void CreateBackup()
+        private static void CreateBackup(Map map)
         {
-            string[] lines = Map.Save(_map);
+            string[] lines = Map.Save(map);
             File.WriteAllLines(_backupDir, lines);
             Console.WriteLine("Бэкап был создан");
             Console.ReadKey();
         }
 
-        private static void MovePlayer()
+        private static void MovePlayer(Map map)
         {
             Console.Clear();
-            PrintMap();
-            //
-            Console.WriteLine("Введите на какую строку хотите переместить? (начинается с нуля)");
-            string bufferX = Console.ReadLine();
-            int x = 0;
-            if (!int.TryParse(bufferX, out x))
-            {
-                Console.WriteLine("Вы ввели не число");
-                Console.ReadKey();
-                return;
-            }
-            //
-            Console.WriteLine("Введите на какую столбец хотите переместить? (начинается с нуля)");
-            string bufferY = Console.ReadLine();
-            int y = 0;
-            if (!int.TryParse(bufferY, out y))
-            {
-                Console.WriteLine("Вы ввели не число");
-                Console.ReadKey();
-                return;
-            }
-            //
+            PrintMap(map);
             try
             {
-                _map.MovePlayer(new Position(x, y));
+                InputXY
+                    (
+                    out int x, out int y,
+                    "Введите на какой строке хотите изменить клетку? (начинается с нуля)",
+                    "Введите на какую клетку хотите изменить? (начинается с нуля)"
+                    );
+                map.MovePlayer(new Position(x, y));
             }
             catch (IndexOutOfRangeException ex)
             {
@@ -256,61 +237,48 @@ namespace sem_1_lab_08_map_editor
             }
         }
 
-        private static void ChangeCells()
+        private static void ChangeCells(Map map)
         {
-            Console.Clear();
-            PrintMap();
-            //
-            Console.WriteLine("Введите на какой строке хотите изменить клетку? (начинается с нуля)");
-            string bufferX = Console.ReadLine();
-            int x = 0;
-            if (!int.TryParse(bufferX, out x))
-            {
-                Console.WriteLine("Вы ввели не число");
-                Console.ReadKey();
-                return;
-            }
-            //
-            Console.WriteLine("Введите на какую клетку хотите изменить? (начинается с нуля)");
-            string bufferY = Console.ReadLine();
-            int y = 0;
-            if (!int.TryParse(bufferY, out y))
-            {
-                Console.WriteLine("Вы ввели не число");
-                Console.ReadKey();
-                return;
-            }
-            //
-            string type = "GROUND";
-            Console.WriteLine("На какой тип клетки вы хотите поменять?");
-            Console.WriteLine("1. Земля");
-            Console.WriteLine("2. Стена");
-            Console.WriteLine("3. Лава");
-            Console.WriteLine("4. Вода");
-            string bufferChoice = Console.ReadLine();
-            switch (bufferChoice)
-            {
-                case "1":
-                    type = "GROUND";
-                    break;
-                case "2":
-                    type = "WALL";
-                    break;
-                case "3":
-                    type = "LAVA";
-                    break;
-                case "4":
-                    type = "WATER";
-                    break;
-                default:
-                    Console.WriteLine();
-                    Console.ReadKey();
-                    return;
-                    break;
-            }
             try
             {
-                _map.ChangeCell(new Position(y, x), type);
+                Console.Clear();
+                PrintMap(map);
+                //
+                InputXY
+                    (
+                    out int x, out int y,
+                    "Введите на какой строке хотите изменить клетку? (начинается с нуля)",
+                    "Введите на какую клетку хотите изменить? (начинается с нуля)"
+                    );
+                //
+                string type = "GROUND";
+                Console.WriteLine("На какой тип клетки вы хотите поменять?");
+                Console.WriteLine("1. Земля");
+                Console.WriteLine("2. Стена");
+                Console.WriteLine("3. Лава");
+                Console.WriteLine("4. Вода");
+                string bufferChoice = Console.ReadLine();
+                switch (bufferChoice)
+                {
+                    case "1":
+                        type = "GROUND";
+                        break;
+                    case "2":
+                        type = "WALL";
+                        break;
+                    case "3":
+                        type = "LAVA";
+                        break;
+                    case "4":
+                        type = "WATER";
+                        break;
+                    default:
+                        Console.WriteLine();
+                        Console.ReadKey();
+                        return;
+                        break;
+                }
+                map.ChangeCell(new Position(x, y), type);
             }
             catch (IndexOutOfRangeException ex)
             {
@@ -323,6 +291,23 @@ namespace sem_1_lab_08_map_editor
                 Console.WriteLine(ex.Message);
                 Console.ReadKey();
                 return;
+            }
+        }
+
+        private static void InputXY(out int x, out int y, string hintRow, string hintColumn)
+        {
+            Console.WriteLine(hintRow);
+            string bufferX = Console.ReadLine();
+            if (!int.TryParse(bufferX, out x))
+            {
+                throw new ArgumentException("Вы ввели не число");
+            }
+            //
+            Console.WriteLine(hintColumn);
+            string bufferY = Console.ReadLine();
+            if (!int.TryParse(bufferY, out y))
+            {
+                throw new ArgumentException("Вы ввели не число");
             }
         }
     }

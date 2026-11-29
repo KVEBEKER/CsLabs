@@ -13,7 +13,7 @@ namespace sem_1_lab_08_map_editor.models
     /// 'W' - "WATER"
     /// '^' - "LAVA"
     /// </summary>
-    public class Cell
+    public struct Cell
     {
         string type = "GROUND";
 
