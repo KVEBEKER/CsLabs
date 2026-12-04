@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.37628.2
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "sem-1-lab-11-inventory-stacks", "sem-1-lab-11-inventory-stacks\sem-1-lab-11-inventory-stacks.csproj", "{DCE11D2D-DC3E-41DF-8341-32B9182CE890}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "sem-1-lab-11-tests", "sem-1-lab-11-tests\sem-1-lab-11-tests.csproj", "{838D7335-7064-431E-805C-C083E5551075}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{DCE11D2D-DC3E-41DF-8341-32B9182CE890}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DCE11D2D-DC3E-41DF-8341-32B9182CE890}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DCE11D2D-DC3E-41DF-8341-32B9182CE890}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DCE11D2D-DC3E-41DF-8341-32B9182CE890}.Release|Any CPU.Build.0 = Release|Any CPU
+		{838D7335-7064-431E-805C-C083E5551075}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{838D7335-7064-431E-805C-C083E5551075}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{838D7335-7064-431E-805C-C083E5551075}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{838D7335-7064-431E-805C-C083E5551075}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {6A655B9C-0046-400A-8DA2-4885300391AC}
+	EndGlobalSection
+EndGlobal
