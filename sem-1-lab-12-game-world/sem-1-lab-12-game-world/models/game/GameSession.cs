@@ -1,4 +1,5 @@
-﻿using sem_1_lab_12_game_world.models.replay;
+﻿using sem_1_lab_12_game_world.models.game.objects;
+using sem_1_lab_12_game_world.models.replay;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -24,7 +25,7 @@ namespace sem_1_lab_12_game_world.models.game
             _step = -1;
             _finished = false;
             _world = World.Load(worldDir);
-            //
+
             string[] linesOfInteractions = File.ReadAllLines(interactionsDir);
             List<(int x, int y)> list = new List<(int x, int y)>();
             for (int i = 0; i < linesOfInteractions.Length; i++)
@@ -63,14 +64,11 @@ namespace sem_1_lab_12_game_world.models.game
             }
             int x = XYofInteractions[_step].x;
             int y = XYofInteractions[_step].y;
-            string actionAndLog = $"Ход {_step + 1} | ({x},{y}) | {_world.MakeTurn(x, y)} \n";
-            _log.Append(actionAndLog);
-            if (_step == XYofInteractions.Count - 1)
+            string actionLog = _world.MakeTurn(x, y);
+            GameLog.AppendGameEvent(_log, _step + 1, x, y, actionLog, _world.player.GetHealth(), _finished);
+            if (_finished)
             {
-                _log.Append($"Итоговое здоровье {_world.player.GetHealth()}");
-                string[] cookedLog = _log.ToString().Split('\n');
-                _finished = true;
-                File.WriteAllLines(_logDir, cookedLog);
+                File.WriteAllLines(_logDir, GameLog.ExportLogLines(_log));
             }
             return new ReplayFrame
                 (_world.Render(),
@@ -86,6 +84,10 @@ namespace sem_1_lab_12_game_world.models.game
             if (_step < XYofInteractions.Count - 1)
             {
                 _step++;
+                if (_step == XYofInteractions.Count - 1)
+                {
+                    _finished = true;
+                }
             }
         }
     }

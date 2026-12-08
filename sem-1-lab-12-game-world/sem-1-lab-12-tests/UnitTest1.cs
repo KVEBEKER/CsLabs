@@ -1,5 +1,4 @@
 ﻿using sem_1_lab_12_game_world.models;
-using sem_1_lab_12_game_world.models.game;
 using sem_1_lab_12_game_world.models.game.objects;
 
 namespace sem_1_lab_12_tests

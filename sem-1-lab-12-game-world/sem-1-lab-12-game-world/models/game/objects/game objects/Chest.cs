@@ -10,6 +10,9 @@ namespace sem_1_lab_12_game_world.models.game.objects
     public class Chest : GameObject
     {
         public bool IsOpened;
+
+        public override char MapSymbol => IsOpened ? 'c' : 'C';
+
         public override string Interact(Player player)
         {
             if (!IsOpened)

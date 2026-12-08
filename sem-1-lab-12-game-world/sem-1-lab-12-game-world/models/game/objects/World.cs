@@ -1,12 +1,11 @@
-﻿using sem_1_lab_12_game_world.models.game.objects;
-using sem_1_lab_12_game_world.models.replay;
+﻿using sem_1_lab_12_game_world.models.replay;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace sem_1_lab_12_game_world.models.game
+namespace sem_1_lab_12_game_world.models.game.objects
 {
     public class World
     {
@@ -20,7 +19,7 @@ namespace sem_1_lab_12_game_world.models.game
         {
             this.player = player;
             this.field = field;
-            this.objects = objectList;
+            objects = objectList;
         }
 
         public GameObject? FindAt(int x, int y)
@@ -108,42 +107,17 @@ namespace sem_1_lab_12_game_world.models.game
         public string[] Render()
         {
             string[] result = new string[field.GetLength(0)];
-            //
             char[,] buffer = (char[,])field.Clone();
-            //
             foreach(GameObject obj in objects)
             {
                 int x = obj.Position.X;
                 int y = obj.Position.Y;
-                char objChar = '1';
-                switch(obj)
-                {
-                    case Monster m:
-                        objChar = 'M';
-                        break;
-                    case Campfire f:
-                        objChar = 'F';
-                        break;
-                    case Chest c:
-                        if (c.IsOpened)
-                        {
-                            objChar = 'c';
-                        } 
-                        else
-                        {
-                            objChar = 'C';
-                        }
-                        break;
-                    default:
-                        objChar = '.';
-                        break;
-                }
+                char objChar = obj.MapSymbol;
                 buffer[y, x] = objChar;
             }
             int XOfPlayer = player.Position.X;
             int YOfPlayer = player.Position.Y;
             buffer[YOfPlayer, XOfPlayer] = 'P';
-            //
             int rows = buffer.GetLength(0);
             int cols = buffer.GetLength(1);
             for (int i = 0; i < rows; i++)

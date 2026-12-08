@@ -10,7 +10,6 @@ namespace sem_1_lab_12_game_world
         {
             GameSession gameSession = new GameSession("./txt/world.txt", "./txt/interactions.txt", "./txt/game.log");
             ReplayScreen.Run(gameSession);
-            //ReplayScreen.Run(new DemoSession());
         }
     }
 }

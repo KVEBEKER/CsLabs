@@ -10,6 +10,7 @@ namespace sem_1_lab_12_game_world.models.game.objects
     public abstract class GameObject
     {
         public ReplayCell Position;
+        public abstract char MapSymbol { get; }
 
         public GameObject(ReplayCell position)
         {

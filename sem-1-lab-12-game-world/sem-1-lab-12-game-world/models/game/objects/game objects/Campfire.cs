@@ -10,6 +10,9 @@ namespace sem_1_lab_12_game_world.models.game.objects
     public class Campfire : GameObject
     {
         private int CampHeal;
+
+        public override char MapSymbol => 'F';
+
         public override string Interact(Player player)
         {
             player.Heal(CampHeal);
