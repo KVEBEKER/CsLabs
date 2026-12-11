@@ -1,4 +1,4 @@
-﻿namespace lab_1_sem_06_server_monitoring_in_real_time
+﻿namespace sem_1_lab_06_server_monitoring_in_real_time
 {
     public class Program
     {
@@ -6,6 +6,7 @@
         private static double[] cpuArray = new double[20];
         private static double[] ramArray = new double[20];
         private static double[] temperatureArray = new double[20];
+        private static int emptySlots = 20;
         public static void RenderGraphic(double[] array)
         {
             for (int i = 10; i >= 1; i--) {
@@ -31,7 +32,7 @@
             }
             Console.WriteLine("----+--------------------");
         }
-        private static double[] addNewValue(double[] array, double newValue)
+        public static double[] AddNewValue(double[] array, double newValue)
         {
             for (int i = array.Length-1; i >= 1; i--)
             {
@@ -70,23 +71,28 @@
         {
             // Этот метод автоматически вызывается библиотекой
             // каждый раз, когда появляются новые данные.
-
             // cpu — текущая загрузка процессора (в процентах).
             // ram — использование оперативной памяти (в процентах).
             // temperature — температура процессора (в градусах Цельсия).
-            for (int i = 19; i >= 0; i--)
-            {
-                if (cpuArray[i] != 0)
-                {
-                    Console.WriteLine($"CPU: {cpuArray[i]}%/RAM: {ramArray[i]}%/Temperature: {temperatureArray[i]} °C");
-                }
-            }
             // Вместо этих строк вы можете написать свой код.
             // Например:
             // - сохранить значения в массивы;
-            cpuArray = addNewValue(cpuArray, cpu);
-            ramArray = addNewValue(ramArray, ram);
-            temperatureArray = addNewValue(temperatureArray, temperature);
+            cpuArray = AddNewValue(cpuArray, cpu);
+            ramArray = AddNewValue(ramArray, ram);
+            temperatureArray = AddNewValue(temperatureArray, temperature);
+            if(emptySlots > 0)
+            {
+                emptySlots--;
+            }
+            //
+            for (int i = 19; i >= 0; i--)
+            {
+                if (i+emptySlots >= 20)
+                {
+                    continue;
+                }
+                Console.WriteLine($"CPU: {cpuArray[i]}%/RAM: {ramArray[i]}%/Temperature: {temperatureArray[i]} °C");
+            }
             // - обновить график;
             Console.WriteLine("CPU");
             RenderGraphic(cpuArray);
