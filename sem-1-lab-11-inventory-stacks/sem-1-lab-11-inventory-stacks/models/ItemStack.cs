@@ -27,11 +27,11 @@ namespace sem_1_lab_11_inventory_stacks.models
             this.name = name;
             this.count = count;
         }
-        public int getId()
+        public int GetId()
         {
             return id;
         }
-        public string getName()
+        public string GetName()
         {
             return name;
         }
@@ -39,7 +39,7 @@ namespace sem_1_lab_11_inventory_stacks.models
         {
             return count;
         }
-        public void setCount(int newCount)
+        public void SetCount(int newCount)
         {
             if(newCount <= 0)
             {

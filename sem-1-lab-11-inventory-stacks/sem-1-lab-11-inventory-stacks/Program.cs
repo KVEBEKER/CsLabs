@@ -110,7 +110,7 @@ namespace sem_1_lab_11_inventory_stacks
                     {
                         throw new ArgumentException("Введенное значение некорректно");
                     }
-                    item.setCount(newCount);
+                    item.SetCount(newCount);
                 }
                 inventory.AddStack(item);
             }
@@ -171,7 +171,7 @@ namespace sem_1_lab_11_inventory_stacks
                 "Введите номер первого предмета: ",
                 "Введите номер второго предмета: "
                 );
-                int result = inventory.CompareStacks(firstIndex + 1, secondIndex + 1);
+                int result = inventory.CompareStacks(firstIndex - 1, secondIndex - 1);
                 if(result == 0)
                 {
                     Console.WriteLine("Количество предметов в обоих стаках равны.");
@@ -203,7 +203,7 @@ namespace sem_1_lab_11_inventory_stacks
             List<ItemStack> items = inventory.GetItems();
             foreach (ItemStack item in items)
             {
-                Console.WriteLine($"{item.getName()}|{item.GetCount()}");
+                Console.WriteLine($"{item.GetName()}|{item.GetCount()}");
             }
             Console.ReadKey();
         }
@@ -215,7 +215,7 @@ namespace sem_1_lab_11_inventory_stacks
             for (int i = 0; i < items.Count; i++)
             {
                 ItemStack item = items[i];
-                Console.WriteLine($"{i + 1}. {item.getName()}|{item.GetCount()}");
+                Console.WriteLine($"{i + 1}. {item.GetName()}|{item.GetCount()}");
             }
         }
         private static (int, int) GetTwoPosInts(string hint1, string hint2)

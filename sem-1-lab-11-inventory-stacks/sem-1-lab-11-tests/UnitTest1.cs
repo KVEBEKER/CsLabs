@@ -24,10 +24,10 @@ namespace sem_1_lab_11_tests
         public void Split_DistributesRemainderToFirstStack()
         {
             Inventory inventory = new Inventory(new List<ItemStack>(), 30);
-            inventory.AddStack(new ItemStack("Камень", 10));
+            inventory.AddStack(new ItemStack("Камень", 11));
             inventory.DivideStack(0, 3);
             var result = inventory.GetItems();
-            Assert.That(result.Select(x => x.GetCount()), Is.EqualTo(new[] { 4, 3, 3 }));
+            Assert.That(result.Select(x => x.GetCount()), Is.EqualTo(new[] { 5, 3, 3 }));
         }
     }
 }

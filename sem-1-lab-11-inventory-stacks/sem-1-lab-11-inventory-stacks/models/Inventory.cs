@@ -38,33 +38,33 @@ namespace sem_1_lab_11_inventory_stacks.models
                 string[] cookedLine = lines[i].Split('|');
                 if (cookedLine.Length != 2)
                 {
-                    throw new FormatException($"Строка {i-1} имеет неверный формат");
+                    throw new FormatException($"Строка {i - 1} имеет неверный формат");
                 }
                 string strName = cookedLine[0];
-                int lim = strName switch
+                int countLim = strName switch
                 {
                     "Меч" => 1,
                     "Факел" => 99,
                     _ => 999,
                 };
-                string strStack = cookedLine[1];
-                if (!int.TryParse(strStack, out int Stack))
+                string strCountOfStack = cookedLine[1];
+                if (!int.TryParse(strCountOfStack, out int CountOfStack))
                 {
                     throw new FormatException($"Из строки {i - 1} нельзя получить число стаков");
                 }
-                if (Stack <= 0)
+                if (CountOfStack <= 0)
                 {
                     throw new FormatException($"В предмете {i - 1} нулевое или отрицательное количество предметов в стаке");
                 }
-                if (Stack > lim)
+                if (CountOfStack > countLim)
                 {
                     throw new FormatException($"Предмет {i - 1} количество превышает лимит в стаке своего типа");
                 }
-                ItemStack item = lim switch
+                ItemStack item = countLim switch
                 {
                     1 => new SoloItemStack(strName),
-                    99 => new LesserItemStack(strName, Stack),
-                    _ => new ItemStack(strName, Stack),
+                    99 => new LesserItemStack(strName, CountOfStack),
+                    _ => new ItemStack(strName, CountOfStack),
                 };
                 items.Add(item);
             }
@@ -73,7 +73,7 @@ namespace sem_1_lab_11_inventory_stacks.models
 
         public void AddStack(ItemStack stack)
         {
-            if(itemList.Count+1 > MaxSize)
+            if (itemList.Count + 1 > MaxSize)
             {
                 throw new ArgumentOutOfRangeException("Инвентарь уже полон");
             }
@@ -81,24 +81,28 @@ namespace sem_1_lab_11_inventory_stacks.models
         }
         public int UniteStacks(int firstIndex, int secondIndex)
         {
+            if (firstIndex == secondIndex)
+            {
+                throw new InvalidCastException("Вы выбрали для объединения один и тот же стак");
+            }
             ItemStack firstItem = itemList[firstIndex];
             ItemStack secondItem = itemList[secondIndex];
             if (firstItem.GetType() != secondItem.GetType())
             {
                 throw new InvalidCastException("Эти предметы разные");
             }
-            if (firstItem.getName() != secondItem.getName())
+            if (firstItem.GetName() != secondItem.GetName())
             {
                 throw new InvalidCastException("Эти предметы разные");
             }
             if (firstItem.GetCount() + secondItem.GetCount() > firstItem.maxStackSize)
             {
                 int sum = firstItem.GetCount() + secondItem.GetCount();
-                firstItem.setCount(firstItem.maxStackSize);
-                secondItem.setCount(sum-secondItem.maxStackSize);
+                firstItem.SetCount(firstItem.maxStackSize);
+                secondItem.SetCount(sum - secondItem.maxStackSize);
                 return -1;
             }
-            firstItem.setCount(firstItem.GetCount() + secondItem.GetCount());
+            firstItem.SetCount(firstItem.GetCount() + secondItem.GetCount());
             itemList.Remove(secondItem);
             return 0;
         }
@@ -119,7 +123,11 @@ namespace sem_1_lab_11_inventory_stacks.models
 
         public void DivideStack(int index, int parts)
         {
-            if (itemList.Count+parts-1 > MaxSize)
+            if (parts <= 0)
+            {
+                throw new InvalidCastException("Нельзя делить стаки на ноль или отрицательные числа");
+            }
+            if (itemList.Count + parts - 1 > MaxSize)
             {
                 throw new ArgumentOutOfRangeException("");
             }
@@ -128,47 +136,26 @@ namespace sem_1_lab_11_inventory_stacks.models
             int Count = item.GetCount();
             if (Count < parts)
             {
-                throw new InvalidCastException("");
+                throw new InvalidCastException("Количество частей на которых надо разделить больше чем предметов в стаке");
             }
             int DividedCount = Count / parts;
-            if (Count % parts != 0)
+            int residue = Count % parts;
+            for (int i = 1; i < parts; i++)
             {
-                int residue = Count % parts;
-                int[] CountArray = new int[parts];
-                for (int i = 0; i < CountArray.Length; i++)
+                switch (item)
                 {
-                    if(residue > 0)
-                    {
-                        CountArray[i] = DividedCount + 1;
-                        residue--;
-                    }
-                    else
-                    {
-                        CountArray[i] = DividedCount;
-                    }
-                    if(i != 0)
-                    {
-                        switch (item)
-                        {
-                            case LesserItemStack l:
-                                LesserItemStack newItemL = new LesserItemStack(item.getName(), CountArray[i]);
-                                itemList.Add(newItemL);
-                                break;
-                            default:
-                                ItemStack newItem = new ItemStack(item.getName(), CountArray[i]); 
-                                itemList.Add(newItem);
-                                break;
-                        }
-                    }
+                    case LesserItemStack l:
+                        LesserItemStack newItemL = new LesserItemStack(item.GetName(), DividedCount);
+                        itemList.Add(newItemL);
+                        break;
+                    default:
+                        ItemStack newItem = new ItemStack(item.GetName(), DividedCount);
+                        itemList.Add(newItem);
+                        break;
                 }
-                itemList[index].setCount(DividedCount + 1);
-                return;
             }
-            item.setCount(DividedCount);
-            for(int i = 1;  i < parts; i++)
-            {
-                itemList.Add(item);
-            }
+            itemList[index].SetCount(DividedCount + residue);
+            return;
         }
 
         public List<ItemStack> GetItems()
