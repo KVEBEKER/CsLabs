@@ -9,24 +9,7 @@ namespace sem_1_lab_05_save_manager
         const string IndexDirectory = "./index.json";
         const string SaveDirectory = "./saves";
         const string BackupDirectory = "./backups";
-        //const string LogDirectory = "./logs.json";
-        //public static void addLogLine(string logDirectory, string fileName, string operation)
-        //{
-        //    if (!File.Exists(logDirectory))
-        //    {
-        //        string empty = "";
-        //        File.WriteAllText(logDirectory, empty);
-        //    }
-        //    string json = File.ReadAllText(logDirectory);
-        //    List<SaveLog> logs = JsonConvert.DeserializeObject<List<SaveLog>>(json);
-        //    SaveLog newLog = new SaveLog();
-        //    newLog.makeAt = DateTime.Now;
-        //    newLog.name = fileName;
-        //    newLog.operation = operation;
-        //    logs.Add(newLog);
-        //    string newJson = JsonConvert.SerializeObject(logs, Formatting.Indented);
-        //    File.WriteAllText(logDirectory, newJson);
-        //}
+        const string BackupIndexDirectory = "./backups/backup_index.json";
 
         public static List<SaveEntry> LoadIndex(string indexPath)
         {
@@ -35,8 +18,16 @@ namespace sem_1_lab_05_save_manager
                 return new List<SaveEntry>();
             }
             string json = File.ReadAllText(indexPath);
+            try
+            { 
             List<SaveEntry> result = JsonConvert.DeserializeObject<List<SaveEntry>>(json);
             return result;
+            }
+            catch(Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                return new List<SaveEntry>(); 
+            }
         }
         public static SaveData LoadSave(string savesDirectory, SaveEntry entry)
         {
@@ -77,6 +68,7 @@ namespace sem_1_lab_05_save_manager
         public static void SaveGame(string savesDirectory, SaveEntry entry, SaveData save)
         {
             string json = JsonConvert.SerializeObject(save, Formatting.Indented);
+            entry.updatedAt = DateTime.Now;
             string saveDirectory = savesDirectory + "/" + entry.file;
             File.WriteAllText(saveDirectory, json);
         }
@@ -90,6 +82,7 @@ namespace sem_1_lab_05_save_manager
         {
             string saveDirectory = savesDirectory + "/" + entry.file;
             string saveBackupDirectory = backupsDirectory + "/" + entry.file;
+            Directory.CreateDirectory(backupsDirectory);
             File.Copy(saveDirectory, saveBackupDirectory, true);
             Console.WriteLine("Бэкап успешно создан");
         }
@@ -265,7 +258,15 @@ namespace sem_1_lab_05_save_manager
                         buffer = Console.ReadLine();
                         if (int.TryParse(buffer, out newX))
                         {
-                            Console.WriteLine("Число принято");
+                            if (string.IsNullOrWhiteSpace(buffer))
+                            {
+                                Console.WriteLine("Вы ничего не ввели. Сохраняю прежнее число");
+                                newX = oldX;
+                            }
+                            else
+                            {
+                                Console.WriteLine("Число принято");
+                            }
                         }
                         else
                         {
@@ -275,7 +276,15 @@ namespace sem_1_lab_05_save_manager
                         buffer = Console.ReadLine();
                         if (int.TryParse(buffer, out newY))
                         {
-                            Console.WriteLine("Число принято");
+                            if (string.IsNullOrWhiteSpace(buffer))
+                            {
+                                Console.WriteLine("Вы ничего не ввели. Сохраняю прежнее число");
+                                newY = oldY;
+                            }
+                            else
+                            {
+                                Console.WriteLine("Число принято");
+                            }
                         }
                         else
                         {
@@ -287,7 +296,15 @@ namespace sem_1_lab_05_save_manager
                         buffer = Console.ReadLine();
                         if (int.TryParse(buffer, out newX))
                         {
-                            Console.WriteLine("Число принято");
+                            if (string.IsNullOrWhiteSpace(buffer))
+                            {
+                                Console.WriteLine("Вы ничего не ввели. Сохраняю прежнее число");
+                                newX = oldX;
+                            }
+                            else
+                            {
+                                Console.WriteLine("Число принято");
+                            }
                         }
                         else
                         {
@@ -297,7 +314,15 @@ namespace sem_1_lab_05_save_manager
                         buffer = Console.ReadLine();
                         if (int.TryParse(buffer, out newY))
                         {
-                            Console.WriteLine("Число принято");
+                            if (string.IsNullOrWhiteSpace(buffer))
+                            {
+                                Console.WriteLine("Вы ничего не ввели. Сохраняю прежнее число");
+                                newY = oldY;
+                            }
+                            else
+                            {
+                                Console.WriteLine("Число принято");
+                            }
                         }
                         else
                         {
@@ -365,7 +390,6 @@ namespace sem_1_lab_05_save_manager
                 try
                 {
                     SaveEntry entry = entries[option - 1];
-                    SaveData data = LoadSave(SaveDirectory, entry);
                     DeleteSave(SaveDirectory, IndexDirectory, entries, entry);
                 }
                 catch
@@ -378,6 +402,7 @@ namespace sem_1_lab_05_save_manager
         static void Main(string[] args)
         {
             List<SaveEntry> entries = LoadIndex(IndexDirectory);
+            List<SaveEntry> backUpEntries = LoadIndex(BackupIndexDirectory);
             if (entries == null)
             {
                 Console.WriteLine();
