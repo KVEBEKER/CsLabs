@@ -150,8 +150,7 @@ namespace sem_1_lab_12_game_world.models.game.objects
             {
                 return obj.Interact(player);
             }
-            player.Position = new ReplayCell(x, y);
-            return $"Клетка пустая. Игрок перемещается на ({x},{y}).";
+            return $"Объект для взаимодействия отсутствует.";
         }
     }
 }

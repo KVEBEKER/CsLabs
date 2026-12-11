@@ -15,8 +15,7 @@ namespace sem_1_lab_12_game_world.models.game
             int X, 
             int Y, 
             string actionLog,
-            int playerHealth,
-            bool isFinal
+            int playerHealth
             )
         {
             builder.Append($"Ход {steps}")
@@ -25,15 +24,16 @@ namespace sem_1_lab_12_game_world.models.game
                 .Append(" | ")
                 .Append(actionLog)
                 .Append(Environment.NewLine);
-            if (isFinal)
-            {
-                builder.Append($"Итоговое здоровье {playerHealth}");
-            }
         }
         public static string[] ExportLogLines(this StringBuilder builder)
         {
             string[] cookedLog = builder.ToString().Split('\n');
             return cookedLog;
+        }
+        public static void FinishAndExport(this StringBuilder builder, string logFilePath, int playerHealth)
+        {
+            builder.Append($"Итоговое здоровье {playerHealth}");
+            File.WriteAllText(logFilePath, builder.ToString());
         }
     }
 }
